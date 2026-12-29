@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قدّها</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--card:#ffffff0d;--line:#ffffff1f;--mint:#5eead4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"thmanyah sans",Tajawal,Tahoma,sans-serif}
+body{min-height:100vh;background:radial-gradient(circle at 15% 10%,#14575c,transparent 55%),radial-gradient(circle at 90% 90%,#3b2f73,transparent 55%),#0b1526;background-attachment:fixed;color:#f4fbfa;display:grid;place-items:center;padding:24px}
+main{width:min(720px,100%);text-align:center;animation:in .4s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:clamp(3.5rem,15vw,6rem);color:var(--mint);margin-bottom:24px}
+h2{font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.7;margin:16px 0 24px}
+p{color:#a9c4cc}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,.opt{font-size:1.15rem;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit}
+button{cursor:pointer;transition:transform .15s,background .15s}
+button:hover:not(:disabled){transform:translateY(-2px);background:#ffffff1f}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
+.levels button{padding:36px 16px;font-size:1.6rem;font-weight:700;color:#08202a;border:0}
+.levels button:nth-child(1){background:#5eead4}
+.levels button:nth-child(2){background:#7dd3fc}
+.levels button:nth-child(3){background:#c4b5fd}
+.levels button:nth-child(4){background:#fda4af}
+.levels button:hover:not(:disabled){filter:brightness(1.08)}
+.opt.ok{background:var(--mint);border-color:var(--mint);color:#06302b;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.row button{flex:1}
+.big{font-size:1.6rem;font-weight:700;padding:18px 72px;border:0;border-radius:99px;background:var(--mint);color:#06302b}
+.big:hover:not(:disabled){background:#99f6e4}
+.small{font-size:.95rem;padding:10px 14px}
+footer{margin-top:72px}
+@media(max-width:480px){.list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
+.hero{text-align:right}
+.hero p{font-size:1.2rem;line-height:2;max-width:32em;margin-bottom:32px}
+.bottom{margin-top:56px}
+
+/* الثيم الداكن بأزرار بيضاء */
+:root{--mint:#fff}
+body{background:#0b0d12;color:#f5f5f4}
+p{color:#9ca3af}
+.opt.ok,.big{color:#0b0d12}
+.levels button,.levels button:nth-child(n){background:#fff;color:#0b0d12}
+.big:hover:not(:disabled){background:#e5e7eb}
+.big{border-radius:12px;padding:14px 56px;font-size:1.3rem}
+main:has(.top){width:min(1040px,100%)}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #ffffff1a}
+.brand{font-size:1.5rem}
+.links{display:flex;gap:8px}
+.ghost{background:none;border:0;font-size:1rem;padding:8px 12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:64px 0;text-align:right}
+.hero h1{color:#fff;margin-bottom:8px}
+.sample,.card{background:#14171f;border:1px solid #ffffff14;border-radius:18px;padding:24px;text-align:right}
+.sample h3{margin:8px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card p{margin-top:8px}
+.bottom{margin-top:48px;border-top:1px solid #ffffff1a;padding-top:16px}
+@media(max-width:760px){.split,.cards{grid-template-columns:1fr}.split{padding:40px 0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// level: easy = سهل ، medium = متوسط ، advanced = متقدم ، hard = صعب
+// options: أربع خيارات لكل سؤال، وأضف الأسئلة الجديدة آخر القائمة عشان ما تتغير الرموز
+// answer لازم تطابق أحد الخيارات حرفياً
+const QUESTIONS = [
+  { level: "easy", q: "ما عاصمة المملكة العربية السعودية؟", options: ["الرياض", "جدة", "الدمام", "مكة المكرمة"], answer: "الرياض" },
+  { level: "easy", q: "كم عدد أيام الأسبوع؟", options: ["5", "6", "7", "8"], answer: "7" },
+  { level: "medium", q: "ما أكبر محيط في العالم؟", options: ["الأطلسي", "الهادئ", "الهندي", "المتجمد الشمالي"], answer: "الهادئ" },
+  { level: "medium", q: "في أي عام هجري كانت غزوة بدر؟", options: ["1", "2", "3", "5"], answer: "2" },
+  { level: "advanced", q: "من مؤلف كتاب «البخلاء»؟", options: ["الجاحظ", "ابن المقفع", "المتنبي", "ابن خلدون"], answer: "الجاحظ" },
+  { level: "advanced", q: "ما الرمز الكيميائي للذهب؟", options: ["Au", "Ag", "Fe", "Cu"], answer: "Au" },
+  { level: "hard", q: "من العالم الذي يُنسب إليه تأسيس علم الجبر؟", options: ["الخوارزمي", "ابن الهيثم", "البيروني", "الرازي"], answer: "الخوارزمي" },
+  { level: "hard", q: "ما عاصمة منغوليا؟", options: ["أولان باتور", "أستانا", "بشكيك", "طشقند"], answer: "أولان باتور" }
+];
+
+</script>
+<script>
+const LEVELS={easy:["سهل","س"],medium:["متوسط","م"],advanced:["متقدم","ق"],hard:["صعب","ص"]};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// رمز ثابت لكل سؤال حسب ترتيبه داخل مستواه
+const count={};
+QUESTIONS.forEach(q=>{count[q.level]=(count[q.level]||0)+1;q.code=LEVELS[q.level][1]+"-"+String(count[q.level]).padStart(3,"0")});
+const decks={};
+let timer;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=fn;return b};
+const box=(cls,...nodes)=>{const d=el("div",undefined,cls);d.append(...nodes);return d};
+function screen(...nodes){clearInterval(timer);const m=el("main");m.append(...nodes);document.getElementById("app").replaceWith(m);m.id="app"}
+
+function home(){
+  const link=(name,cls)=>btn(name,()=>screen(el("h2",name),el("p","قريباً"),box("row",btn("الرئيسية",home))),cls);
+  const sample=box("sample",el("p","مثال على السؤال"),el("h3","ما عاصمة المملكة العربية السعودية؟"),
+    box("list",el("div","✓ الرياض","opt ok"),el("div","جدة","opt"),el("div","الدمام","opt"),el("div","تبوك","opt")));
+  const card=(t,d)=>box("card",el("h3",t),el("p",d));
+  screen(
+    box("top",el("b","قدّها","brand"),box("links",link("من نحن","ghost"),link("مسابقات أخرى","ghost"))),
+    box("split",box("hero",el("h1","قدّها"),el("p","موقع للمسابقات الثقافية، يساعد مقدم المسابقة على إدارة الأسئلة بكل سهولة."),btn("ابدأ",levels,"big")),sample),
+    box("cards",card("أربعة مستويات","سهل ومتوسط ومتقدم وصعب."),card("أسئلة عشوائية","لكل سؤال رمز تسلسلي خاص."),card("مؤقت للمقدم","يبدأ من الصفر ويوقف بضغطة.")),
+    box("bottom",link("إضافة سؤال","ghost")));
+}
+
+function levels(){
+  const list=box("list levels");
+  for(const [key,[name]] of Object.entries(LEVELS)){
+    const b=btn(name,()=>show(key));
+    b.disabled=!count[key];
+    list.append(b);
+  }
+  screen(el("h2","اختر المستوى"),list,box("row",btn("الرئيسية",home)));
+}
+
+function show(level){
+  const d=decks[level]||(decks[level]={at:0,list:mix(QUESTIONS.filter(q=>q.level===level)).map(q=>({...q,options:mix(q.options)}))});
+  const q=d.list[d.at];
+  const options=box("list",...q.options.map(o=>el("div",o===q.answer?"✓ "+o:o,o===q.answer?"opt ok":"opt")));
+
+  let running=false;
+  const clock=btn("ابدأ الوقت",()=>{
+    running=!running;
+    clearInterval(timer);
+    if(!running){clock.textContent="الوقت: "+clock.dataset.s+" ث (اضغط للبدء من جديد)";return}
+    const t0=Date.now();
+    const tick=()=>{clock.dataset.s=Math.floor((Date.now()-t0)/1000);clock.textContent="إيقاف: "+clock.dataset.s+" ث"};
+    tick();timer=setInterval(tick,200);
+  });
+  const report=btn("إبلاغ عن السؤال",async()=>{
+    try{await navigator.clipboard.writeText(`بلاغ عن السؤال ${q.code}: ${q.q}`);report.textContent="تم نسخ البلاغ"}
+    catch{report.textContent="رمز السؤال: "+q.code}
+  });
+  const prev=btn("السابق",()=>{d.at--;show(level)});
+  const next=btn("السؤال التالي",()=>{d.at++;show(level)});
+  prev.disabled=d.at===0;
+  next.disabled=d.at===d.list.length-1;
+
+  screen(el("p",`${LEVELS[level][0]} | ${q.code}`),el("h2",q.q),options,
+    box("row",clock,report),box("row",prev,next),box("row",btn("المستويات",levels,"small")));
+}
+home();
+</script>
+<script>
+// لوحة تعديل الشكل، تنحفظ في متصفحك
+(()=>{
+const KEY="qaddha-style-2";
+const base={name:"قدّها",bg:"#0b0d12",accent:"#ffffff",size:"2.3"};
+let s={...base};
+try{s={...base,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const css=document.head.appendChild(document.createElement("style"));
+const apply=()=>{
+  css.textContent=`:root{--mint:${s.accent}}body{background-color:${s.bg}}h2{font-size:clamp(1.3rem,5vw,${s.size}rem)}.big:hover:not(:disabled){background:var(--mint)}`;
+  document.title=s.name;
+  document.querySelectorAll("h1,.brand").forEach(h=>{if(h.textContent!==s.name)h.textContent=s.name});
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+};
+const panel=document.createElement("div");
+panel.hidden=true;
+panel.style.cssText="position:fixed;bottom:64px;left:16px;display:grid;gap:10px;padding:16px;background:#111c30;border:1px solid #ffffff33;border-radius:16px";
+const fields=[["name","اسم الموقع","text"],["bg","لون الخلفية","color"],["accent","اللون المميز","color"],["size","حجم السؤال","range"]];
+const inputs=fields.map(([k,label,type])=>{
+  const l=document.createElement("label"),i=document.createElement("input");
+  i.type=type;if(type==="range"){i.min=1.5;i.max=4;i.step=0.1}
+  i.value=s[k];i.oninput=()=>{s[k]=i.value;apply()};
+  l.append(label+" ",i);panel.append(l);return [k,i];
+});
+const reset=document.createElement("button");
+reset.textContent="رجّع الأصلي";
+reset.onclick=()=>{s={...base};inputs.forEach(([k,i])=>i.value=s[k]);apply()};
+panel.append(reset);
+const open=document.createElement("button");
+open.textContent="تعديل";open.className="small";
+open.style.cssText="position:fixed;bottom:12px;left:16px";
+open.onclick=()=>panel.hidden=!panel.hidden;
+document.body.append(panel,open);
+new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
+apply();
+})();
+</script>
+</body>
+</html>

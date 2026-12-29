@@ -35,6 +35,31 @@ button:disabled{opacity:.3;cursor:default}
 footer{margin-top:72px}
 @media(max-width:480px){.list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){main{animation:none}button{transition:none}}
+.hero{text-align:right}
+.hero p{font-size:1.2rem;line-height:2;max-width:32em;margin-bottom:32px}
+.bottom{margin-top:56px}
+
+/* الثيم الداكن بأزرار بيضاء */
+:root{--mint:#fff}
+body{background:#0b0d12;color:#f5f5f4}
+p{color:#9ca3af}
+.opt.ok,.big{color:#0b0d12}
+.levels button,.levels button:nth-child(n){background:#fff;color:#0b0d12}
+.big:hover:not(:disabled){background:#e5e7eb}
+.big{border-radius:12px;padding:14px 56px;font-size:1.3rem}
+main:has(.top){width:min(1040px,100%)}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid #ffffff1a}
+.brand{font-size:1.5rem}
+.links{display:flex;gap:8px}
+.ghost{background:none;border:0;font-size:1rem;padding:8px 12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:64px 0;text-align:right}
+.hero h1{color:#fff;margin-bottom:8px}
+.sample,.card{background:#14171f;border:1px solid #ffffff14;border-radius:18px;padding:24px;text-align:right}
+.sample h3{margin:8px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card p{margin-top:8px}
+.bottom{margin-top:48px;border-top:1px solid #ffffff1a;padding-top:16px}
+@media(max-width:760px){.split,.cards{grid-template-columns:1fr}.split{padding:40px 0}}
 </style>
 </head>
 <body>
@@ -54,10 +79,15 @@ const box=(cls,...nodes)=>{const d=el("div",undefined,cls);d.append(...nodes);re
 function screen(...nodes){clearInterval(timer);const m=el("main");m.append(...nodes);document.getElementById("app").replaceWith(m);m.id="app"}
 
 function home(){
-  const foot=el("footer",undefined,"row");
-  for(const name of ["من نحن","مسابقات ثقافية","إضافة سؤال"])
-    foot.append(btn(name,()=>screen(el("h2",name),el("p","قريباً"),box("row",btn("الرئيسية",home))),"small"));
-  screen(el("h1","قدّها"),btn("ابدأ",levels,"big"),foot);
+  const link=(name,cls)=>btn(name,()=>screen(el("h2",name),el("p","قريباً"),box("row",btn("الرئيسية",home))),cls);
+  const sample=box("sample",el("p","مثال على السؤال"),el("h3","ما عاصمة المملكة العربية السعودية؟"),
+    box("list",el("div","✓ الرياض","opt ok"),el("div","جدة","opt"),el("div","الدمام","opt"),el("div","تبوك","opt")));
+  const card=(t,d)=>box("card",el("h3",t),el("p",d));
+  screen(
+    box("top",el("b","قدّها","brand"),box("links",link("من نحن","ghost"),link("مسابقات أخرى","ghost"))),
+    box("split",box("hero",el("h1","قدّها"),el("p","موقع للمسابقات الثقافية، يساعد مقدم المسابقة على إدارة الأسئلة بكل سهولة."),btn("ابدأ",levels,"big")),sample),
+    box("cards",card("أربعة مستويات","سهل ومتوسط ومتقدم وصعب."),card("أسئلة عشوائية","لكل سؤال رمز تسلسلي خاص."),card("مؤقت للمقدم","يبدأ من الصفر ويوقف بضغطة.")),
+    box("bottom",link("إضافة سؤال","ghost")));
 }
 
 function levels(){
@@ -97,6 +127,43 @@ function show(level){
     box("row",clock,report),box("row",prev,next),box("row",btn("المستويات",levels,"small")));
 }
 home();
+</script>
+<script>
+// لوحة تعديل الشكل، تنحفظ في متصفحك
+(()=>{
+const KEY="qaddha-style-2";
+const base={name:"قدّها",bg:"#0b0d12",accent:"#ffffff",size:"2.3"};
+let s={...base};
+try{s={...base,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const css=document.head.appendChild(document.createElement("style"));
+const apply=()=>{
+  css.textContent=`:root{--mint:${s.accent}}body{background-color:${s.bg}}h2{font-size:clamp(1.3rem,5vw,${s.size}rem)}.big:hover:not(:disabled){background:var(--mint)}`;
+  document.title=s.name;
+  document.querySelectorAll("h1,.brand").forEach(h=>{if(h.textContent!==s.name)h.textContent=s.name});
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+};
+const panel=document.createElement("div");
+panel.hidden=true;
+panel.style.cssText="position:fixed;bottom:64px;left:16px;display:grid;gap:10px;padding:16px;background:#111c30;border:1px solid #ffffff33;border-radius:16px";
+const fields=[["name","اسم الموقع","text"],["bg","لون الخلفية","color"],["accent","اللون المميز","color"],["size","حجم السؤال","range"]];
+const inputs=fields.map(([k,label,type])=>{
+  const l=document.createElement("label"),i=document.createElement("input");
+  i.type=type;if(type==="range"){i.min=1.5;i.max=4;i.step=0.1}
+  i.value=s[k];i.oninput=()=>{s[k]=i.value;apply()};
+  l.append(label+" ",i);panel.append(l);return [k,i];
+});
+const reset=document.createElement("button");
+reset.textContent="رجّع الأصلي";
+reset.onclick=()=>{s={...base};inputs.forEach(([k,i])=>i.value=s[k]);apply()};
+panel.append(reset);
+const open=document.createElement("button");
+open.textContent="تعديل";open.className="small";
+open.style.cssText="position:fixed;bottom:12px;left:16px";
+open.onclick=()=>panel.hidden=!panel.hidden;
+document.body.append(panel,open);
+new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
+apply();
+})();
 </script>
 </body>
 </html>
