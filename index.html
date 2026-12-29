@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ديوان المسابقات</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0b24;--panel:#191640;--line:#35306e;--text:#f1eefc;--dim:#a7a1d1;--gold:#f2bd4b;--ok:#2fc99a;--no:#f0657a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#2b2370,var(--bg) 60%);color:var(--text);font-family:Tajawal,Tahoma,sans-serif;display:grid;place-items:center;padding:24px;overflow-x:hidden}
+/* النجمة الثمانية خلف المحتوى */
+.star{position:fixed;width:min(120vw,800px);aspect-ratio:1;top:50%;left:50%;translate:-50% -50%;opacity:.13;pointer-events:none;animation:spin 90s linear infinite}
+.star::before,.star::after{content:"";position:absolute;inset:15%;border:2px solid var(--gold)}
+.star::after{rotate:45deg}
+@keyframes spin{to{rotate:360deg}}
+main{position:relative;width:min(640px,100%);text-align:center}
+h1{font:700 clamp(2.2rem,9vw,3.8rem) "Reem Kufi",sans-serif;color:var(--gold);margin-bottom:8px}
+h2{font:500 clamp(1.3rem,5vw,1.8rem)/1.7 "Reem Kufi",sans-serif;margin:24px 0}
+p{color:var(--dim);line-height:1.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}
+button{font:700 1.1rem Tajawal,Tahoma,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+button:hover:not(:disabled){transform:translateY(-3px);border-color:var(--gold)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:default;opacity:.5}
+button small{display:block;font-weight:400;color:var(--dim);margin-top:4px}
+button.ok{background:var(--ok);color:#06281e;opacity:1!important;animation:pop .4s}
+button.no{background:var(--no);color:#2b050b;opacity:1!important;animation:shake .4s}
+.gold{background:var(--gold);color:#241800;border:0;margin-top:20px;width:100%}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.top{display:flex;justify-content:space-between;color:var(--dim)}
+.in{animation:in .45s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{25%{translate:8px}75%{translate:-8px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="star"></div>
+<main id="app"></main>
+<script src="questions.js"></script>
+<script>
+const LEVELS={easy:"سهل",medium:"متوسط",advanced:"متقدم",hard:"صعب"};
+const PER_ROUND=10, SECONDS=30;
+const app=document.getElementById("app");
+let list=[],i=0,score=0,timer;
+
+const shuffle=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=fn;return b};
+function screen(...nodes){const d=el("div",undefined,"in");d.append(...nodes);app.replaceChildren(d)}
+
+function home(){
+  clearInterval(timer);
+  const g=el("div",undefined,"grid");
+  for(const [key,name] of Object.entries(LEVELS)){
+    const n=QUESTIONS.filter(q=>q.level===key).length;
+    const b=btn(name,()=>start(key));
+    b.append(el("small","عدد الأسئلة: "+n));
+    b.disabled=!n;
+    g.append(b);
+  }
+  screen(el("h1","ديوان المسابقات"),el("p","اختر المستوى وابدأ التحدي"),g);
+}
+
+function start(level){
+  list=shuffle(QUESTIONS.filter(q=>q.level===level)).slice(0,PER_ROUND);
+  i=0;score=0;ask();
+}
+
+function ask(){
+  const q=list[i];
+  const top=el("div",undefined,"top");
+  top.append(el("span",`السؤال ${i+1} من ${list.length}`),el("span","النقاط: "+score));
+  const bar=el("div",undefined,"bar"),fill=el("i");
+  fill.style.width="100%";bar.append(fill);
+  const box=el("div",undefined,"grid");
+  const after=el("div");
+  screen(top,bar,el("h2",q.q),box,after,btn("رجوع للمستويات",home,"gold"));
+  const back=app.firstChild.lastChild;
+  const next=()=>{back.before(btn(i+1<list.length?"السؤال التالي":"عرض النتيجة",()=>{++i<list.length?ask():end()},"gold"))};
+  let done=false,reveal;
+
+  if(q.options){
+    const buttons=shuffle(q.options).map(o=>{const b=btn(o,()=>reveal(b));b.value=o;return b});
+    box.append(...buttons);
+    reveal=picked=>{
+      if(done)return;done=true;clearInterval(timer);
+      buttons.forEach(b=>{b.disabled=true;if(b.value===q.answer)b.className="ok"});
+      if(picked){if(picked.value===q.answer)score++;else picked.className="no"}
+      next();
+    };
+  }else{
+    // سؤال بدون خيارات: المقدّم يكشف الإجابة ثم يحكم
+    const show=btn("اكشف الإجابة",()=>reveal(),"gold");
+    after.append(show);
+    reveal=()=>{
+      if(done)return;done=true;clearInterval(timer);
+      show.remove();
+      const judge=el("div",undefined,"grid");
+      const mark=ok=>{if(ok)score++;judge.remove();next()};
+      judge.append(btn("إجابة صحيحة",()=>mark(true)),btn("إجابة خاطئة",()=>mark(false)));
+      after.append(el("h2",q.answer),judge);
+    };
+  }
+
+  let left=SECONDS;
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    fill.style.width=(--left/SECONDS*100)+"%";
+    if(left<=0)reveal();
+  },1000);
+}
+
+function end(){
+  screen(el("h1",`${score} من ${list.length}`),
+    el("p",score/list.length>=.7?"ما شاء الله، أداء قوي":"محاولة طيبة، جرّب مرة ثانية"),
+    btn("العب من جديد",home,"gold"));
+}
+home();
+</script>
+</body>
+</html>
