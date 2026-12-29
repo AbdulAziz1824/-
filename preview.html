@@ -60,6 +60,13 @@ main:has(.top){width:min(1040px,100%)}
 .card p{margin-top:8px}
 .bottom{margin-top:48px;border-top:1px solid #ffffff1a;padding-top:16px}
 @media(max-width:760px){.split,.cards{grid-template-columns:1fr}.split{padding:40px 0}}
+
+/* الرئيسية ممتدة على كامل الصفحة */
+main:has(.top){width:100%;align-self:stretch;display:flex;flex-direction:column;min-height:calc(100vh - 48px);padding:0 4vw}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:right;padding:48px 0}
+.hero h1{font-size:clamp(4.5rem,16vw,10rem);line-height:1.3}
+.hero p{font-size:1.35rem}
+.bottom{margin:0;padding-bottom:40px}
 </style>
 </head>
 <body>
@@ -95,13 +102,9 @@ function screen(...nodes){clearInterval(timer);const m=el("main");m.append(...no
 
 function home(){
   const link=(name,cls)=>btn(name,()=>screen(el("h2",name),el("p","قريباً"),box("row",btn("الرئيسية",home))),cls);
-  const sample=box("sample",el("p","مثال على السؤال"),el("h3","ما عاصمة المملكة العربية السعودية؟"),
-    box("list",el("div","✓ الرياض","opt ok"),el("div","جدة","opt"),el("div","الدمام","opt"),el("div","تبوك","opt")));
-  const card=(t,d)=>box("card",el("h3",t),el("p",d));
   screen(
     box("top",el("b","قدّها","brand"),box("links",link("من نحن","ghost"),link("مسابقات أخرى","ghost"))),
-    box("split",box("hero",el("h1","قدّها"),el("p","موقع للمسابقات الثقافية، يساعد مقدم المسابقة على إدارة الأسئلة بكل سهولة."),btn("ابدأ",levels,"big")),sample),
-    box("cards",card("أربعة مستويات","سهل ومتوسط ومتقدم وصعب."),card("أسئلة عشوائية","لكل سؤال رمز تسلسلي خاص."),card("مؤقت للمقدم","يبدأ من الصفر ويوقف بضغطة.")),
+    box("hero",el("h1","قدّها"),el("p","موقع للمسابقات الثقافية، يساعد مقدم المسابقة على إدارة الأسئلة بكل سهولة."),btn("ابدأ",levels,"big")),
     box("bottom",link("إضافة سؤال","ghost")));
 }
 
