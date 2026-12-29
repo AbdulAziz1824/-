@@ -22,6 +22,10 @@ button:disabled{opacity:.3;cursor:default}
 .row{display:flex;gap:10px;margin-top:24px}
 .row button{flex:1}
 p{color:#888}
+.big{font-size:1.5rem;padding:18px 56px}
+.small{font-size:.95rem;padding:10px 14px}
+footer{margin-top:64px}
+.row{flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){main{animation:none}}
 </style>
 </head>
@@ -29,51 +33,60 @@ p{color:#888}
 <div id="app"></div>
 <script src="questions.js"></script>
 <script>
-const LEVELS={easy:"سهل",medium:"متوسط",advanced:"متقدم",hard:"صعب"};
-const used=new Set();
+const LEVELS={easy:["سهل","س"],medium:["متوسط","م"],advanced:["متقدم","ق"],hard:["صعب","ص"]};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// رمز ثابت لكل سؤال حسب ترتيبه داخل مستواه
+const count={};
+QUESTIONS.forEach(q=>{count[q.level]=(count[q.level]||0)+1;q.code=LEVELS[q.level][1]+"-"+String(count[q.level]).padStart(3,"0")});
+const decks={};
 let timer;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
-const btn=(text,fn)=>{const b=el("button",text);b.onclick=fn;return b};
-const left=level=>QUESTIONS.filter(q=>q.level===level&&!used.has(q));
-function screen(...nodes){const m=el("main");m.append(...nodes);document.getElementById("app").replaceWith(m);m.id="app"}
+const btn=(text,fn,cls)=>{const b=el("button",text,cls);b.onclick=fn;return b};
+const box=(cls,...nodes)=>{const d=el("div",undefined,cls);d.append(...nodes);return d};
+function screen(...nodes){clearInterval(timer);const m=el("main");m.append(...nodes);document.getElementById("app").replaceWith(m);m.id="app"}
 
 function home(){
-  clearInterval(timer);
-  const list=el("div",undefined,"list");
-  for(const [key,name] of Object.entries(LEVELS)){
-    const n=left(key).length;
-    const b=btn(`${name} (${n})`,()=>ask(key));
-    b.disabled=!n;
-    list.append(b);
-  }
-  screen(el("h1","قدّها"),list);
+  const foot=el("footer",undefined,"row");
+  for(const name of ["من نحن","مسابقات ثقافية","إضافة سؤال"])
+    foot.append(btn(name,()=>screen(el("h2",name),el("p","قريباً"),box("row",btn("الرئيسية",home))),"small"));
+  screen(el("h1","قدّها"),btn("ابدأ",levels,"big"),foot);
 }
 
-function ask(level){
-  clearInterval(timer);
-  const pool=left(level);
-  if(!pool.length)return home();
-  const q=pool[Math.floor(Math.random()*pool.length)];
-  used.add(q);
-  const options=el("div",undefined,"list");
-  const opts=(q.options||[]).map(o=>el("div",o,"opt"));
-  options.append(...opts);
-  const answer=el("h2");
-  const clock=btn("ابدأ المؤقت",()=>{
-    let s=30;clock.textContent=s;clock.disabled=true;
-    timer=setInterval(()=>{clock.textContent=--s||"انتهى الوقت";if(!s)clearInterval(timer)},1000);
+function levels(){
+  const list=box("list");
+  for(const [key,[name]] of Object.entries(LEVELS)){
+    const b=btn(name,()=>show(key));
+    b.disabled=!count[key];
+    list.append(b);
+  }
+  screen(el("h2","اختر المستوى"),list,box("row",btn("الرئيسية",home)));
+}
+
+function show(level){
+  const d=decks[level]||(decks[level]={at:0,list:mix(QUESTIONS.filter(q=>q.level===level)).map(q=>({...q,options:mix(q.options)}))});
+  const q=d.list[d.at];
+  const options=box("list",...q.options.map(o=>el("div",o===q.answer?"✓ "+o:o,o===q.answer?"opt ok":"opt")));
+
+  let running=false;
+  const clock=btn("ابدأ الوقت",()=>{
+    running=!running;
+    clearInterval(timer);
+    if(!running){clock.textContent="الوقت: "+clock.dataset.s+" ث (اضغط للبدء من جديد)";return}
+    const t0=Date.now();
+    const tick=()=>{clock.dataset.s=Math.floor((Date.now()-t0)/1000);clock.textContent="إيقاف: "+clock.dataset.s+" ث"};
+    tick();timer=setInterval(tick,200);
   });
-  const show=btn("اكشف الإجابة",()=>{
-    clearInterval(timer);show.disabled=clock.disabled=true;
-    if(q.options)opts.forEach(o=>{if(o.textContent===q.answer)o.classList.add("ok")});
-    else answer.textContent=q.answer;
+  const report=btn("إبلاغ عن السؤال",async()=>{
+    try{await navigator.clipboard.writeText(`بلاغ عن السؤال ${q.code}: ${q.q}`);report.textContent="تم نسخ البلاغ"}
+    catch{report.textContent="رمز السؤال: "+q.code}
   });
-  const controls=el("div",undefined,"row"),nav=el("div",undefined,"row");
-  controls.append(clock,show);
-  const next=btn("السؤال التالي",()=>ask(level));
-  next.disabled=!left(level).length;
-  nav.append(btn("المستويات",home),next);
-  screen(el("p",LEVELS[level]),el("h2",q.q),options,answer,controls,nav);
+  const prev=btn("السابق",()=>{d.at--;show(level)});
+  const next=btn("السؤال التالي",()=>{d.at++;show(level)});
+  prev.disabled=d.at===0;
+  next.disabled=d.at===d.list.length-1;
+
+  screen(el("p",`${LEVELS[level][0]} | ${q.code}`),el("h2",q.q),options,
+    box("row",clock,report),box("row",prev,next),box("row",btn("المستويات",levels,"small")));
 }
 home();
 </script>
